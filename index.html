@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistika Amaliy Imtihon Simulyatori</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            color: #34495e;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            background-color: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #7f8c8d;
+        }
+        .correct {
+            background-color: #2ecc71 !important;
+            color: white;
+            border-color: #27ae60 !important;
+        }
+        .incorrect {
+            background-color: #e74c3c !important;
+            color: white;
+            border-color: #c0392b !important;
+        }
+        .footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .next-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+        .next-btn:hover {
+            background-color: #2980b9;
+        }
+        #result-screen {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- Test Oynasi -->
+    <div id="quiz-screen">
+        <h2 id="quiz-title">Logistika Imtihon Simulyatori</h2>
+        <div id="question-number" style="color: #7f8c8d; font-size: 14px; margin-bottom: 5px;"></div>
+        <div class="question" id="question-text">Savol yuklanmoqda...</div>
+        <div class="options" id="options-container"></div>
+        
+        <div class="footer">
+            <div id="feedback" style="font-weight: bold; font-size: 16px;"></div>
+            <button class="next-btn" id="next-button" onclick="nextQuestion()">Keyingisi ➡️</button>
+        </div>
+    </div>
+
+    <!-- Natija Oynasi -->
+    <div id="result-screen">
+        <h2>Imtihon Yakunlandi!</h2>
+        <p>Sizning natijangiz:</p>
+        <div class="score" id="score-text">0 / 0</div>
+        <p id="comment-text"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Qayta topshirish 🔄</button>
+    </div>
+</div>
+
+<script>
+    // Biz o'rgangan 25 ta amaliy mavzuning test bazasi
+    const quizData = [
+        {
+            q: "Logistika korxonasi omboridan yukni qabul qilib olgan haydovchining ism-sharifi, mashina raqami va yo'lga chiqishdan oldingi spidometr ko'rsatkichi qaysi hujjatga yoziladi?",
+            a: ["Tovar-transport hujjati (TTH)", "Yo'l varaqasini (Putevoy list)", "Yuk bojxona deklaratsiyasi (YBD)", "Tijorat dalolatnomasi (Akt)"],
+            correct: 1
+        },
+        {
+            q: "Yuk ko'tarish mexanizmlarini (forklift, kran) statik sinovdan o'tkazish jarayonida mexanizmga ruxsat etilgan maksimal yuk miqdoridan necha foiz ortiqcha yuk ortiladi va u necha daqiqa ushlab turiladi?",
+            a: ["10% ko'p yuk, 15 daqiqa", "25% ko'p yuk, 10 daqiqa", "50% ko'p yuk, 5 daqiqa", "20% ko'p yuk, 20 daqiqa"],
+            correct: 1
+        },
+        {
+            q: "Avtomobilning texnik tezligi 50 km/soat, masofa 50 km, yuklash-tushirish vaqti esa 30 daqiqa. Avtomobilning jami qatnov vaqti (Tq) qanchaga teng?",
+            a: ["50 daqiqa", "60 daqiqa", "90 daqiqa", "120 daqiqa"],
+            correct: 2
+        },
+        {
+            q: "Eksport yoki import qilinayotgan yukning aynan qaysi davlatda ishlab chiqarilganini rasman tasdiqlovchi va bojxona bojlariga ta'sir qiluvchi hujjat qaysi?",
+            a: ["Kelib chiqish sertifikati (Certificate of Origin)", "Invoys (Invoice)", "SMR xalqaro yuk xati", "Kirim orderi"],
+            correct: 0
+        },
+        {
+            q: "Yuk mashinasining faqatgina yuk bilan bosib o'tgan masofasining uning jami bosib o'tgan masofasiga nisbatan koeffitsiyenti qaysi?",
+            a: ["alfa-t (Texnik tayyorlik koeffitsiyenti)", "gamma (Yuk ko'taruvchanlik koeffitsiyenti)", "beta (Masofadan foydalanish koeffitsiyenti)", "eta (Ish unumdorligi koeffitsiyenti)"],
+            correct: 2
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionNumberEl = document.getElementById('question-number');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const feedbackEl = document.getElementById('feedback');
+    const nextButtonEl = document.getElementById('next-button');
+
+    function loadQuestion() {
+        answered = false;
+        feedbackEl.innerText = "";
+        nextButtonEl.style.display = "none";
+        optionsContainerEl.innerHTML = "";
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        questionNumberEl.innerText = `Savol: ${currentQuestionIndex + 1} / ${quizData.length}`;
+        questionTextEl.innerText = currentQuestion.q;
+
+        currentQuestion.a.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => checkAnswer(index, button);
+            optionsContainerEl.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex, clickedButton) {
+        if (answered) return; // Bitta savolga faqat bir marta javob berish mumkin
+        answered = true;
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const buttons = optionsContainerEl.getElementsByClassName('option-btn');
+
+        if (selectedIndex === currentQuestion.correct) {
+            clickedButton.classList.add('correct');
+            feedbackEl.innerText = "To'g'ri! 🎉";
+            feedbackEl.style.color = "#2ecc71";
+            score++;
+        } else {
+            clickedButton.classList.add('incorrect');
+            buttons[currentQuestion.correct].classList.add('correct');
+            feedbackEl.innerText = "Noto'g'ri! ❌";
+            feedbackEl.style.color = "#e74c3c";
+        }
+
+        nextButtonEl.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizScreen.style.display = "none";
+        resultScreen.style.display = "block";
+        
+        const scoreTextEl = document.getElementById('score-text');
+        const commentTextEl = document.getElementById('comment-text');
+        
+        scoreTextEl.innerText = `${score} / ${quizData.length}`;
+        
+        if (score === quizData.length) {
+            commentTextEl.innerText = "Ajoyib natija! Siz logistika bo'yicha haqiqiy professonalsiz! 🏆";
+        } else if (score >= 3) {
+            commentTextEl.innerText = "Yaxshi natija! Imtihondan o'ta olasiz, lekin xatolarni yana bir bor ko'rib chiqing. 👍";
+        } else {
+            commentTextEl.innerText = "Yana bir bor qaytadan o'qib chiqishni tavsiya qilamiz. 📑";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        resultScreen.style.display = "none";
+        quizScreen.style.display = "block";
+        loadQuestion();
+    }
+
+    // Dasturni ishga tushirish
+    loadQuestion();
+</script>
+
+</body>
+</html>
